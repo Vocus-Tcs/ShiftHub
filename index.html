@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <title>Vocus ShiftHub — Workforce Operations Portal</title>
+  <link rel="icon" type="image/png" href="tcs-vocus-logo.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button type="button" id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Toggle Menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 6h18M3 12h18M3 18h18"/>
+        </svg>
+      </button>
+      <img src="tcs-vocus-logo.png" alt="TCS and Vocus" class="header-emblem">
+      <div class="brand-title-row">
+        <span class="vocus-wordmark">VOCUS</span>
+        <span class="brand-divider" aria-hidden="true"></span>
+        <span id="portalTitle" class="portal-name">ShiftHub</span>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <span class="readonly-pill">READ-ONLY PORTAL</span>
+      <button type="button" id="lockPortalBtn" class="theme-toggle-btn lock-portal-btn hidden" title="Lock portal and clear decrypted session">
+        <span aria-hidden="true">&#128274;</span>
+        <span>Lock</span>
+      </button>
+      <button type="button" id="themeToggleBtn" class="theme-toggle-btn" aria-label="Switch color theme" title="Switch between Light and Dark mode">
+        <span id="themeToggleIcon" aria-hidden="true">&#9790;</span>
+        <span id="themeToggleLabel">Dark mode</span>
+      </button>
+    </div>
+  </header>
+
+  <div id="authGateOverlay" class="auth-gate-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="authGateTitle">
+    <div class="auth-card">
+      <div class="auth-card-brand">
+        <img src="tcs-vocus-logo.png" alt="TCS and Vocus" class="auth-emblem">
+        <div>
+          <div class="eyebrow">PROTECTED OPERATIONS PORTAL</div>
+          <h1 id="authGateTitle" class="auth-title">Unlock Vocus ShiftHub</h1>
+        </div>
+      </div>
+
+      <p class="auth-desc">
+        Roster schedules and staff contact directories are encrypted with AES-256. Enter the team access passcode to unlock this session.
+      </p>
+
+      <form id="authUnlockForm" class="auth-form" autocomplete="off">
+        <label for="authPasscodeInput" class="auth-label">Team access passcode</label>
+        <div class="auth-input-group">
+          <input
+            type="password"
+            id="authPasscodeInput"
+            class="input-text auth-pass-input"
+            placeholder="Enter team passcode..."
+            required
+          >
+          <button type="button" id="authToggleVisBtn" class="btn-outline auth-vis-btn" aria-label="Show or hide passcode">
+            Show
+          </button>
+        </div>
+
+        <div id="authErrorMsg" class="auth-error-box hidden" role="alert"></div>
+
+        <button type="submit" id="authUnlockBtn" class="auth-submit-btn">
+          Unlock portal &rarr;
+        </button>
+      </form>
+
+      <div class="auth-foot-note">
+        Decrypted in browser memory only for your active tab session. Close the tab or click <strong>Lock</strong> when finished.
+      </div>
+    </div>
+  </div>
+
+  <div id="appShell" class="app-shell hidden">
+    <aside id="sidebar" class="sidebar" aria-label="Workspace Navigation">
+      <div class="sidebar-group">
+        <div class="sidebar-heading">WORKSPACE</div>
+        <nav class="nav-list">
+          <button type="button" class="nav-item active" data-view="overview">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+              <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+            </svg>
+            <span>Overview</span>
+          </button>
+
+          <button type="button" class="nav-item" data-view="roster">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <rect x="3" y="4" width="18" height="17" rx="2"/>
+              <path d="M3 9h18M8 2v4M16 2v4"/>
+            </svg>
+            <span>Monthly roster</span>
+          </button>
+
+          <button type="button" class="nav-item" data-view="teams">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+            </svg>
+            <span>Project teams</span>
+          </button>
+
+          <button type="button" class="nav-item" data-view="contacts">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+            <span>Team contacts</span>
+          </button>
+
+          <button type="button" class="nav-item" data-view="escalation">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <path d="M12 8v4M12 16h.01"/>
+            </svg>
+            <span>Escalation &amp; key contacts</span>
+          </button>
+
+          <button type="button" class="nav-item" data-view="guide">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M12 7v5l3 2"/>
+            </svg>
+            <span>Shift guide</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-group sidebar-teams-group">
+        <div class="sidebar-heading">PROJECT TEAMS</div>
+        <div id="sidebarTeamsList" class="sidebar-teams-list"></div>
+      </div>
+    </aside>
+
+    <main class="workspace-main">
+      <div id="statusBanner" class="status-banner hidden" role="alert"></div>
+
+      <div class="page-top-meta">
+        <div class="breadcrumb">
+          <span>Operations</span>
+          <span class="crumb-sep">/</span>
+          <strong id="breadcrumbCurrent">Overview</strong>
+        </div>
+      </div>
+
+      <section id="view-overview" class="view-section">
+        <div class="page-header-row">
+          <div>
+            <div class="eyebrow">WORKFORCE OVERVIEW</div>
+            <h1 class="page-title">Shift overview</h1>
+            <p class="page-desc">View scheduled coverage and upcoming handovers across all operational teams.</p>
+          </div>
+          <div class="date-badge-box">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>
+            </svg>
+            <span id="overviewTodayDate">--</span>
+          </div>
+        </div>
+
+        <div class="live-strip">
+          <div class="live-strip-left">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <strong>Live schedule</strong>
+            <span class="muted-text">Based on published monthly roster, not attendance</span>
+          </div>
+          <div class="live-strip-clocks">
+            <div class="tz-block">
+              <span class="tz-label">India &middot; IST</span>
+              <strong id="clockIST" class="tz-time">--:--:--</strong>
+            </div>
+            <div class="tz-divider"></div>
+            <div class="tz-block">
+              <span id="sydneyZoneLabel" class="tz-label">Sydney &middot; AEST</span>
+              <strong id="clockSydney" class="tz-time">--:--:--</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <article class="kpi-card">
+            <div class="kpi-card-top">
+              <span class="kpi-title">Teams</span>
+              <svg class="kpi-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+              </svg>
+            </div>
+            <strong id="kpiTeams" class="kpi-number">0</strong>
+            <span class="kpi-foot">Configured project teams</span>
+          </article>
+
+          <article class="kpi-card">
+            <div class="kpi-card-top">
+              <span class="kpi-title">Team members</span>
+              <svg class="kpi-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+              </svg>
+            </div>
+            <strong id="kpiMembers" class="kpi-number">0</strong>
+            <span class="kpi-foot">In active roster</span>
+          </article>
+
+          <article class="kpi-card kpi-card-featured">
+            <div class="kpi-card-top">
+              <span class="kpi-title">On shift now</span>
+              <svg class="kpi-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+              </svg>
+            </div>
+            <strong id="kpiOnShiftNow" class="kpi-number">0</strong>
+            <span class="kpi-foot">Scheduled, timed shifts</span>
+          </article>
+
+          <article class="kpi-card">
+            <div class="kpi-card-top">
+              <span class="kpi-title">Next shift</span>
+              <svg class="kpi-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+              </svg>
+            </div>
+            <strong id="kpiNextShiftCount" class="kpi-number">0</strong>
+            <span id="kpiNextShiftFoot" class="kpi-foot">Upcoming handover</span>
+          </article>
+        </div>
+
+        <div class="mid-overview-grid">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Team coverage</h2>
+                <p class="card-sub">Scheduled staff currently on shift across project teams</p>
+              </div>
+              <select id="overviewTeamSelect" class="input-select compact-select" aria-label="Filter Overview Team">
+                <option value="ALL">All teams</option>
+              </select>
+            </div>
+            <div id="teamCoverageList" class="coverage-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Upcoming handover</h2>
+                <p class="card-sub">Next scheduled shift start within 24 hours</p>
+              </div>
+              <svg class="kpi-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+              </svg>
+            </div>
+            <div id="handoverContainer" class="handover-body"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Today's team roster</h2>
+              <p id="todayRosterDateSub" class="card-sub">--</p>
+            </div>
+            <button type="button" id="gotoMonthlyRosterBtn" class="btn-outline">
+              View monthly roster &rarr;
+            </button>
+          </div>
+          <div class="today-table-wrap">
+            <table class="today-table">
+              <thead>
+                <tr>
+                  <th>Team member</th>
+                  <th>Project team</th>
+                  <th>Assigned shift today (IST / AUS)</th>
+                  <th>Current status</th>
+                </tr>
+              </thead>
+              <tbody id="todayRosterTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-roster" class="view-section hidden">
+        <div class="page-header-row">
+          <div>
+            <div class="eyebrow">MONTHLY SCHEDULE</div>
+            <h1 class="page-title">Monthly shift roster</h1>
+            <p class="page-desc">Filter by team, live duty status, shift cycle, or employee and export the exact filtered dataset.</p>
+          </div>
+          <div class="month-switcher">
+            <button type="button" id="prevMonthBtn" class="btn-outline">&larr; Prev</button>
+            <select id="monthSelect" class="input-select month-dropdown" aria-label="Select Month"></select>
+            <button type="button" id="nextMonthBtn" class="btn-outline">Next &rarr;</button>
+            <button type="button" id="currentMonthBtn" class="btn-vocus-cyan">Current Month</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="roster-filters-bar">
+            <div class="filters-left">
+              <select id="rosterTeamFilter" class="input-select" aria-label="Filter by Team">
+                <option value="ALL">All Teams</option>
+              </select>
+
+              <select id="rosterDutyFilter" class="input-select" aria-label="Filter by Duty Scope">
+                <option value="ALL">Full Month Schedule</option>
+                <option value="ACTIVE_NOW">On Shift Right Now</option>
+                <option value="WORKING_TODAY">Working Any Shift Today</option>
+              </select>
+
+              <select id="rosterShiftFilter" class="input-select" aria-label="Filter by Shift Cycle">
+                <option value="ALL">All Shift Cycles</option>
+                <option value="N">Night Shift (N)</option>
+                <option value="GROUP_MORNING">All Morning Shifts (M / MS / MS1 / MS2)</option>
+                <option value="M">Morning Shift (M — CSOC/BI)</option>
+                <option value="MS">Morning Shift (MS)</option>
+                <option value="MS1">Morning Shift 1 (MS1 — FSU)</option>
+                <option value="MS2">Morning Shift 2 (MS2 — FSU)</option>
+                <option value="A">Afternoon Shift (A)</option>
+                <option value="GS">General Shift (GS)</option>
+                <option value="AD">All Day (AD)</option>
+                <option value="OC">On-Call Support (OC)</option>
+                <option value="GROUP_LEAVE">Leave (L / UL)</option>
+                <option value="GROUP_OFF">Off / Holiday (WO / CO / PH)</option>
+              </select>
+
+              <input
+                type="search"
+                id="rosterSearchInput"
+                class="input-text"
+                placeholder="Search employee name, ID, or role..."
+                aria-label="Search employee"
+              >
+            </div>
+            <div class="filters-actions">
+              <button type="button" id="rosterResetBtn" class="btn-outline">Reset filters</button>
+              <button type="button" id="rosterExportBtn" class="btn-vocus-cyan btn-export-csv" title="Download CSV for currently applied filters">
+                &#8681; Export filtered CSV
+              </button>
+            </div>
+          </div>
+
+          <div id="shiftLegend" class="shift-legend"></div>
+
+          <div class="roster-grid-wrapper">
+            <table class="roster-table" id="rosterTable">
+              <thead id="rosterThead"></thead>
+              <tbody id="rosterTbody"></tbody>
+            </table>
+          </div>
+
+          <div class="roster-footer-bar">
+            <span id="rosterCountInfo">Showing 0 employees</span>
+            <span>Green dot on a shift cell indicates currently active shift (including overnight shifts across midnight).</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-teams" class="view-section hidden">
+        <div class="page-header-row">
+          <div>
+            <div class="eyebrow">OPERATIONAL UNITS</div>
+            <h1 class="page-title">Teams directory</h1>
+            <p id="teamsDirSubtitle" class="page-desc">Click any project team card below to inspect members and live shift status.</p>
+          </div>
+        </div>
+
+        <div id="teamsCardsGrid" class="teams-cards-grid"></div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 id="selectedTeamHeading" class="card-title">Team members</h2>
+              <p id="selectedTeamMeta" class="card-sub">--</p>
+            </div>
+            <div class="filters-actions">
+              <button type="button" id="openTeamEscalationBtn" class="btn-outline">
+                Escalation matrix &rarr;
+              </button>
+              <button type="button" id="openTeamInRosterBtn" class="btn-outline">
+                Filter in monthly roster &rarr;
+              </button>
+            </div>
+          </div>
+
+          <div class="team-member-search-row">
+            <input
+              type="search"
+              id="teamMemberSearch"
+              class="input-text full-width-input"
+              placeholder="Search team members..."
+              aria-label="Search team members"
+            >
+          </div>
+
+          <div id="selectedTeamMembersList" class="member-rows-list"></div>
+        </div>
+      </section>
+
+      <section id="view-contacts" class="view-section hidden">
+        <div class="page-header-row">
+          <div>
+            <div class="eyebrow">STAFF DIRECTORY</div>
+            <h1 class="page-title">Contact directory</h1>
+            <p class="page-desc">Employee roles, team assignments, and business contact details.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="contacts-filter-bar">
+            <input
+              type="search"
+              id="contactSearchInput"
+              class="input-text contact-search"
+              placeholder="Search employee name, ID, or role..."
+              aria-label="Search contacts"
+            >
+            <select id="contactTeamFilter" class="input-select" aria-label="Filter Contacts by Team">
+              <option value="ALL">All teams</option>
+            </select>
+          </div>
+
+          <div id="contactsGrid" class="contacts-grid"></div>
+        </div>
+      </section>
+
+      <section id="view-escalation" class="view-section hidden">
+        <div class="page-header-row">
+          <div>
+            <div class="eyebrow">GOVERNANCE &amp; ESCALATION</div>
+            <h1 class="page-title">Escalation matrix &amp; key contacts</h1>
+            <p class="page-desc">L1–L3 support escalation paths across application teams and Vocus engagement leadership contacts.</p>
+          </div>
+          <div class="escalation-search-box">
+            <input
+              type="search"
+              id="escalationSearchInput"
+              class="input-text"
+              placeholder="Filter team, role, or contact..."
+              aria-label="Filter escalation and hierarchy"
+            >
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Vocus team escalation matrix</h2>
+              <p class="card-sub">Primary support distribution lists (L1), technical leads (L2), and delivery management (L3)</p>
+            </div>
+          </div>
+          <div class="today-table-wrap">
+            <table class="today-table escalation-table">
+              <thead>
+                <tr>
+                  <th>Application / Team</th>
+                  <th><span class="tier-badge tier-l1">L1</span> Support DL</th>
+                  <th><span class="tier-badge tier-l2">L2</span> Team Lead</th>
+                  <th><span class="tier-badge tier-l3">L3</span> Manager</th>
+                </tr>
+              </thead>
+              <tbody id="escalationMatrixTbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Vocus team hierarchy &amp; key contacts</h2>
+              <p class="card-sub">Delivery leadership, HR, PMO, Talent &amp; Development, Security, and Business Continuity contacts</p>
+            </div>
+          </div>
+          <div class="today-table-wrap">
+            <table class="today-table hierarchy-table">
+              <thead>
+                <tr>
+                  <th>Designation</th>
+                  <th>Assigned Person</th>
+                  <th>Email</th>
+                </tr>
+              </thead>
+              <tbody id="hierarchyContactsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-guide" class="view-section hidden">
+        <div class="page-header-row">
+          <div>
+            <div class="eyebrow">REFERENCE &amp; TIMINGS</div>
+            <h1 class="page-title">Shift guide</h1>
+            <p class="page-desc">Standard shift classifications and operational hours in India (IST) and Australia (AEDT).</p>
+          </div>
+        </div>
+
+        <div id="shiftGuideGrid" class="guide-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="roster-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
